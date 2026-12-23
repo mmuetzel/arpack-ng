@@ -854,7 +854,17 @@ class arpackSolver {
             a_int zIdx = ipntrAupd[2] - 1; // 0-based (Fortran is 1-based).
             EV Z(workd + zIdx, nbDim); // Arpack provides Z.
             Y = solver.solve(Z);       // Y = (A - sigma * B)^-1 * B * X.
-          }
+
+  if constexpr (
+      std::is_same_v<SLV, Eigen::BiCGSTAB<EM>> ||
+      std::is_same_v<SLV, Eigen::ConjugateGradient<EM>>) {
+    std::cerr << "BiCGSTAB: info=" << solver.info()
+              << ", iterations=" << solver.iterations()
+              << ", error=" << solver.error()
+              << ", finite=" << Y.allFinite()
+              << std::endl;
+  }
+      }
         }
         else if (ido == 2) {
           if      (iparamAupd[6] == 1) Y =        X; // Y = I * X.
